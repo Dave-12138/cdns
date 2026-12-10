@@ -6,7 +6,7 @@
 //         type: 'module',
 //     })
 // )
-import { Schema } from "https://cdn.jsdelivr.net/npm/@inpageedit/core/dist/index.js";
+import { Schema } from "https://cdn.jsdelivr.net/npm/@inpageedit/core@canary/dist/index.js";
 // const { Schema } = await import("https://proxy.dave-12138.cn/https://cdn.jsdelivr.net/npm/@inpageedit/core/dist/index.js");
 
 function summaryParser(template, payload) {
@@ -14,53 +14,53 @@ function summaryParser(template, payload) {
         return payload[k] ?? ""
     }) ?? "[IPEN:edit]"
 }
-mw.hook('InPageEdit.ready').add(function (ipe) {
+window.__IPE_MODULES__.push(function (ipe) {
     const apipath = mw.config.values.wgScript.replace(/index\.php$/,'api.php')
-    ipe.plugin({
-        inject: ['preferences', 'quickEdit'/* ,'inArticleLinks' */],
-        name: "format-edit-summary",
-        apply: async function (ctx) {
-            ctx.preferences.defineCategory({
-                name: "format-edit-summary",
-                label: "FormatEditSummary",
-                autoGenerateForm: true,
-                index: 15
-            })
-            ctx.preferences.registerCustomConfig(
-                'format-edit-summary',
-                Schema.object({
-                    "formatEditSummary.template": Schema.string().description('编辑摘要模板').default('[IPE-Next] /* ${section} */ '),
-                }),
-                "format-edit-summary"
-            )
-            ctx.on('in-article-links/anchor-parsed', async (paylo) => {
-                /**@type {HTMLAnchorElement} */
-                const a = paylo.anchor;
-                const template = await ctx.preferences.get("formatEditSummary.template");
-                setTimeout(() => {
-                    const sectionName = a.title?.replace(/^.*?：/, '');
-                    if (a.dataset.ipeEditMounted) {
-                        const qeb = a.nextElementSibling;
-                        if (qeb.classList.contains('ipe-quick-edit') && qeb.dataset.section !== void 0) {
-                            // console.log(qeb);
-                            qeb.dataset.editSummary = summaryParser(template, { section: sectionName })
-                            qeb.onclick = function (e) {
-                                e.preventDefault();
-                                ctx.quickEdit.showModal({ ...this.dataset });
-                            }
-                        }
-                    }
-                }, 10);
-            })
-        },
-    })
+    // ipe.plugin({
+    //     inject: ['preferences', 'quickEdit'/* ,'inArticleLinks' */],
+    //     name: "format-edit-summary",
+    //     apply: async function (ctx) {
+    //         ctx.preferences.defineCategory({
+    //             name: "format-edit-summary",
+    //             label: "FormatEditSummary",
+    //             autoGenerateForm: true,
+    //             index: 15
+    //         })
+    //         ctx.preferences.registerCustomConfig(
+    //             'format-edit-summary',
+    //             Schema.object({
+    //                 "formatEditSummary.template": Schema.string().description('编辑摘要模板').default('[IPE-Next] /* ${section} */ '),
+    //             }),
+    //             "format-edit-summary"
+    //         )
+    //         ctx.on('in-article-links/anchor-parsed', async (paylo) => {
+    //             /**@type {HTMLAnchorElement} */
+    //             const a = paylo.anchor;
+    //             const template = await ctx.preferences.get("formatEditSummary.template");
+    //             setTimeout(() => {
+    //                 const sectionName = a.title?.replace(/^.*?：/, '');
+    //                 if (a.dataset.ipeEditMounted) {
+    //                     const qeb = a.nextElementSibling;
+    //                     if (qeb.classList.contains('ipe-quick-edit') && qeb.dataset.section !== void 0) {
+    //                         // console.log(qeb);
+    //                         qeb.dataset.editSummary = summaryParser(template, { section: sectionName })
+    //                         qeb.onclick = function (e) {
+    //                             e.preventDefault();
+    //                             ctx.quickEdit.showModal({ ...this.dataset });
+    //                         }
+    //                     }
+    //                 }
+    //             }, 10);
+    //         })
+    //     },
+    // })
     ipe.plugin({
         inject: ['preferences'],
         name: "sync-preferences",
         apply: function (ctx) {
             ctx.preferences.setMany({
                 "analytics.enabled": true,
-                "formatEditSummary.template": "[IPEN] /* ${section} */ ",
+                // "formatEditSummary.template": "[IPEN] /* ${section} */ ",
                 "inArticleLinks.quickEdit.redlinks": false,
                 "pluginStore.plugins": [
                     {
